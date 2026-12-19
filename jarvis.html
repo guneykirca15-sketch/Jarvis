@@ -1,55 +1,123 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS</title>
+<title>JARVIS AI</title>
 <style>
-body {
-  background: #020817;
-  color: #00cfff;
-  font-family: Arial;
-  text-align: center;
-  padding: 30px;
+*{box-sizing:border-box}
+body{
+margin:0;background:#020817;color:#00d9ff;
+font-family:Arial;text-align:center;
+min-height:100vh;padding:25px;
 }
-h1 {
-  margin-top: 80px;
-  font-size: 40px;
-  text-shadow: 0 0 20px #00cfff;
+h1{font-size:38px;letter-spacing:6px;
+text-shadow:0 0 20px #00d9ff}
+.reactor{
+width:190px;height:190px;border-radius:50%;
+border:4px solid #00d9ff;
+margin:45px auto;
+box-shadow:0 0 25px #00d9ff,inset 0 0 25px #00d9ff;
+display:grid;place-items:center;
+animation:pulse 2s infinite;
 }
-.reactor {
-  width: 180px;
-  height: 180px;
-  border: 5px solid #00cfff;
-  border-radius: 50%;
-  margin: 40px auto;
-  box-shadow: 0 0 30px #00cfff;
-  animation: glow 2s infinite alternate;
+.core{width:85px;height:85px;border-radius:50%;
+background:#00d9ff;box-shadow:0 0 35px #00d9ff}
+@keyframes pulse{
+50%{box-shadow:0 0 55px #00d9ff,inset 0 0 45px #00d9ff}
 }
-@keyframes glow {
-  to { box-shadow: 0 0 60px #00cfff; }
+button{
+background:#031c32;color:#00d9ff;
+border:1px solid #00d9ff;border-radius:12px;
+padding:15px 25px;font-size:17px;margin:8px;
 }
-button {
-  background: #00cfff;
-  border: none;
-  padding: 15px 30px;
-  border-radius: 30px;
-  font-size: 18px;
+#status{margin:25px;font-size:18px}
+input{
+background:#07182b;color:white;border:1px solid #00d9ff;
+padding:14px;border-radius:10px;width:75%;
 }
 </style>
 </head>
 <body>
 <h1>J.A.R.V.I.S</h1>
-<div class="reactor"></div>
-<p>Size nasıl yardımcı olabilirim, patron?</p>
-<button onclick="speak()">JARVIS'i Başlat</button>
+<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+
+<div class="reactor"><div class="core"></div></div>
+
+<div id="status">Sistem hazır, patron.</div>
+
+<button onclick="listen()">🎙️ KONUŞ</button>
+<button onclick="speak('Emrinizdeyim patron.')">🔊 TEST</button>
+
+<br><br>
+<input id="command" placeholder="Komut yaz...">
+<button onclick="send()">GÖNDER</button>
+
 <script>
-function speak() {
-  let msg = new SpeechSynthesisUtterance(
-    "Merhaba patron. JARVIS sistemleri hazır."
-  );
-  msg.lang = "tr-TR";
-  speechSynthesis.speak(msg);
+const statusText=document.getElementById("status");
+
+function speak(text){
+statusText.innerText=text;
+let msg=new SpeechSynthesisUtterance(text);
+msg.lang="tr-TR";
+msg.rate=0.95;
+speechSynthesis.speak(msg);
+}
+
+function listen(){
+const Recognition=window.SpeechRecognition||
+window.webkitSpeechRecognition;
+
+if(!Recognition){
+statusText.innerText="Tarayıcı ses tanımayı desteklemiyor.";
+return;
+}
+
+const rec=new Recognition();
+rec.lang="tr-TR";
+rec.interimResults=false;
+
+statusText.innerText="Seni dinliyorum patron...";
+
+rec.onresult=e=>{
+let text=e.results[0][0].transcript;
+document.getElementById("command").value=text;
+process(text);
+};
+
+rec.onerror=e=>{
+statusText.innerText="Mikrofon hatası: "+e.error;
+};
+
+rec.onend=()=>{};
+rec.start();
+}
+
+function send(){
+process(document.getElementById("command").value);
+}
+
+function process(text){
+text=text.toLowerCase();
+
+if(text.includes("merhaba"))
+speak("Merhaba patron. Sistem emrinizde.");
+
+else if(text.includes("nasılsın"))
+speak("Gayet iyiyim patron. Sistemler çalışıyor.");
+
+else if(text.includes("saat"))
+speak("Şu an saat "+new Date().toLocaleTimeString("tr-TR"));
+
+else if(text.includes("adın ne"))
+speak("Ben JARVIS, patron.");
+
+else if(text.includes("selam"))
+speak("Selam patron.");
+
+else
+speak("Komutunuzu aldım patron. Ancak bu komut henüz tanımlanmadı.");
 }
 </script>
 </body>
