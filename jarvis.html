@@ -103,7 +103,17 @@ text=text.toLowerCase();
 
 if(text.includes("merhaba"))
 speak("Merhaba patron. Sistem emrinizde.");
-
+else if(text.includes("youtube")){
+window.open("https://youtube.com","_blank");
+speak("YouTube açılıyor patron.");
+}
+else if(text.includes("google")){
+window.open("https://google.com","_blank");
+speak("Google açılıyor patron.");
+}
+else if(text.includes("tarih")){
+speak("Bugünün tarihi "+new Date().toLocaleDateString("tr-TR"));
+}
 else if(text.includes("nasılsın"))
 speak("Gayet iyiyim patron. Sistemler çalışıyor.");
 
